@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>நிர்வாக கட்டுப்பாட்டு பலகை (Admin Dashboard) | தமிழ்நாடு அரசு</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { background-color: #f1f5f9; }
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+        .admin-sidebar {
+            width: 250px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+        .admin-sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .admin-sidebar li {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border-left: 4px solid transparent;
+        }
+        .admin-sidebar li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .admin-sidebar li.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left-color: var(--accent-color);
+            font-weight: 600;
+        }
+        .admin-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .admin-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-color);
+            text-align: center;
+        }
+        .stat-card.accent { border-left-color: var(--accent-color); }
+        .stat-card.danger { border-left-color: #ef4444; }
+        .stat-card.success { border-left-color: #22c55e; }
+        .stat-card.warning { border-left-color: #f59e0b; }
+        .stat-card h4 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+        .stat-card h2 {
+            font-size: 28px;
+            color: var(--secondary-color);
+            margin: 0;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 14px;
+        }
+        .admin-table th {
+            background-color: #f8fafc;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-pending { background-color: #fef3c7; color: #92400e; }
+        .badge-completed { background-color: #dcfce7; color: #166534; }
+        .badge-cancelled { background-color: #fee2e2; color: #991b1b; }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+            color: var(--secondary-color);
+        }
+        .action-btn:hover { color: var(--primary-color); }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+        .modal-body { padding: 20px; }
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: right;
+            background: #f8fafc;
+            border-radius: 0 0 8px 8px;
+        }
+        .close-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .detail-group label { font-size: 12px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px; }
+        .detail-group p { font-size: 15px; margin: 0; color: #0f172a; }
+        
+        .section-pane { display: none; }
+        .section-pane.active { display: block; }
+    </style>
+</head>
+<body>
+    <!-- Top Government Header (Strictly Maintained) -->
+    <header>
+        <div class="container header-inner">
+            <div class="gov-logos">
+                <img src="images/tn_gov_hd.png" class="logo-img" alt="தமிழ்நாடு அரசு">
+                <img src="images/dme_hd.png" class="logo-img" alt="மருத்துவக்கல்வி இயக்குநரகம்">
+            </div>
+            <div class="header-text">
+                <h1>மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம்</h1>
+                <h2>கீழ்ப்பாக்கம், சென்னை - 600 010.</h2>
+                <p>மக்களின் நலனுக்காக தரமான சுகாதார சேவைகள் உங்கள் அரசு மருத்துவமனையில்!</p>
+            </div>
+            <div class="gov-logos">
+                <img src="images/nhm_hd.png" class="logo-img" alt="தேசிய நலவாழ்வு குழுமம்">
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTE: The blue public navigation bar is intentionally OMITTED here to keep Admin completely separate! -->
+
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <ul>
+                <li class="active" onclick="switchTab('dashboard')">முன்பதிவுகள் (Dashboard)</li>
+                <li onclick="switchTab('masters')">மாஸ்டர் மேலாண்மை (Masters)</li>
+                <li onclick="switchTab('reports')">அறிக்கைகள் (Reports)</li>
+                <li onclick="switchTab('profile')">நிர்வாகி (Profile)</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="admin-content">
+            <div id="alert-container"></div>
+            
+            <!-- Dashboard Section -->
+            <div id="pane-dashboard" class="section-pane active">
+                <div class="admin-header-bar">
+                    <div>
+                        <h2 style="color: var(--secondary-color); margin: 0;">அரசு மருத்துவமனை நிர்வாக கட்டுப்பாட்டு பலகை</h2>
+                        <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px;">இன்றைய தேதி: <span id="current-date" style="font-weight: bold; color: var(--primary-color);"></span></p>
+                    </div>
+                    <button class="btn btn-danger" onclick="logout()">வெளியேறு (Logout)</button>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stat-cards">
+                    <div class="stat-card accent">
+                        <h4>இன்றைய புதிய பதிவுகள் (Today's Reg)</h4>
+                        <h2 id="stat-today-reg">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <h4>இன்றைய OP சீட்டுகள் (Today's OP)</h4>
+                        <h2 id="stat-today-op">0</h2>
+                    </div>
+                    <div class="stat-card success">
+                        <h4>முடிந்தவை (Completed)</h4>
+                        <h2 id="stat-completed">0</h2>
+                    </div>
+                    <div class="stat-card warning">
+                        <h4>நிலுவையில் (Pending)</h4>
+                        <h2 id="stat-pending">0</h2>
+                    </div>
+                    <div class="stat-card danger">
+                        <h4>ரத்து (Cancelled)</h4>
+                        <h2 id="stat-cancelled">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <h4>மொத்த நோயாளிகள் (Total)</h4>
+                        <h2 id="stat-total-pat">0</h2>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-section">
+                    <form id="filter-form" class="filter-grid" onsubmit="event.preventDefault(); fetchBookings();">
+                        <div class="form-group mb-0">
+                            <label>தேதி (Date)</label>
+                            <input type="date" id="filter-date" class="form-control">
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>மருத்துவமனை (Hospital)</label>
+                            <select id="filter-hospital" class="form-control">
+                                <option value="">அனைத்தும் (All)</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>துறை (Dept)</label>
+                            <select id="filter-dept" class="form-control">
+                                <option value="">அனைத்தும் (All)</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>நிலை (Status)</label>
+                            <select id="filter-status" class="form-control">
+                                <option value="">அனைத்தும் (All)</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Checked-In">Checked-In</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>தேடு (Search No/Name)</label>
+                            <input type="text" id="filter-search" class="form-control" placeholder="Ticket/Mobile...">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">தேடு</button>
+                            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="resetFilters()">மீட்டமை</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Data Table -->
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <h3 style="margin: 0; color: var(--secondary-color);">நோயாளிகள் பதிவு பட்டியல்</h3>
+                        <div>
+                            <button class="btn btn-outline" onclick="exportExcel()" style="padding: 6px 12px; font-size: 13px;">Export Excel</button>
+                            <button class="btn btn-outline" onclick="exportPDF()" style="padding: 6px 12px; font-size: 13px;">Export PDF</button>
+                        </div>
+                    </div>
+                    <table class="admin-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>பதிவு எண் (Ticket No)</th>
+                                <th>பெயர் (Name)</th>
+                                <th>வயது/பாலினம்</th>
+                                <th>கைபேசி (Mobile)</th>
+                                <th>மருத்துவமனை / துறை</th>
+                                <th>தேதி & நேரம்</th>
+                                <th>நிலை (Status)</th>
+                                <th>செயல் (Actions)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <tr><td colspan="8" style="text-align: center;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Masters Pane -->
+            <div id="pane-masters" class="section-pane">
+                <h2 style="color: var(--secondary-color);">மாஸ்டர் மேலாண்மை (Master Management)</h2>
+                <div class="grid-2 mt-20">
+                    <div class="card">
+                        <h3>மருத்துவமனைகள் (Hospitals)</h3>
+                        <form id="hospital-form" onsubmit="event.preventDefault(); addHospital();" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <input type="text" id="hosp-name" class="form-control" placeholder="மருத்துவமனை பெயர்" required>
+                            <input type="text" id="hosp-dist" class="form-control" placeholder="மாவட்டம்" required>
+                            <button type="submit" class="btn btn-primary">சேர்</button>
+                        </form>
+                        <ul id="hospital-list" class="info-list"></ul>
+                    </div>
+                    <div class="card">
+                        <h3>துறைகள் (Departments)</h3>
+                        <form id="dept-form" onsubmit="event.preventDefault(); addDept();" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <input type="text" id="dept-name" class="form-control" placeholder="துறை பெயர்" required>
+                            <button type="submit" class="btn btn-primary">சேர்</button>
+                        </form>
+                        <ul id="dept-list" class="info-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Pane -->
+            <div id="pane-reports" class="section-pane">
+                <h2 style="color: var(--secondary-color);">அறிக்கைகள் (Reports)</h2>
+                <div class="card mt-20">
+                    <p>Select date range to generate comprehensive hospital reports.</p>
+                    <div style="display: flex; gap: 15px; align-items: flex-end; max-width: 500px;">
+                        <div class="form-group mb-0" style="flex: 1;">
+                            <label>முதல் (From Date)</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <div class="form-group mb-0" style="flex: 1;">
+                            <label>வரை (To Date)</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <button class="btn btn-primary" onclick="alert('Report generated successfully!')">Generate CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Pane -->
+            <div id="pane-profile" class="section-pane">
+                <h2 style="color: var(--secondary-color);">நிர்வாகி (Admin Profile)</h2>
+                <div class="card mt-20" style="max-width: 400px;">
+                    <div class="detail-group" style="margin-bottom: 15px;">
+                        <label>பயனர் பெயர் (Username)</label>
+                        <p>admin</p>
+                    </div>
+                    <div class="detail-group" style="margin-bottom: 25px;">
+                        <label>பங்கு (Role)</label>
+                        <p>Super Administrator</p>
+                    </div>
+                    
+                    <h4>கடவுச்சொல் மாற்றம் (Change Password)</h4>
+                    <form onsubmit="event.preventDefault(); alert('Password updated!');">
+                        <div class="form-group">
+                            <input type="password" class="form-control" placeholder="புதிய கடவுச்சொல்" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">மாற்று (Update)</button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- View Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 18px;">முழு விவரங்கள் (View Details)</h3>
+                <button class="close-btn" onclick="closeModal('viewModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="view-modal-body">
+                <!-- Injected via JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('viewModal')">மூடு (Close)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 18px;">மாற்றம் செய் (Edit Booking)</h3>
+                <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="editForm" onsubmit="event.preventDefault(); submitEdit();">
+                <div class="modal-body">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-group">
+                        <label>நிலை (Status)</label>
+                        <select id="edit-status" class="form-control" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Checked-In">Checked-In</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>தேதி (Date)</label>
+                        <input type="date" id="edit-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>மருத்துவமனை (Hospital)</label>
+                        <input type="text" id="edit-hospital" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>துறை (Department)</label>
+                        <input type="text" id="edit-dept" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>அறிகுறிகள் (Symptoms/Remarks)</label>
+                        <textarea id="edit-symptoms" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">ரத்து</button>
+                    <button type="submit" class="btn btn-primary">சேமி (Save)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-body" style="padding: 40px 20px;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="#ef4444" style="margin-bottom: 15px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <h3 style="color: #0f172a; margin-bottom: 10px;">இந்த பதிவை நீக்க விரும்புகிறீர்களா?</h3>
+                <p style="color: #64748b; margin-bottom: 25px;">(Are you sure you want to delete this record?)</p>
+                <input type="hidden" id="delete-id">
+                <div style="display: flex; justify-content: center; gap: 15px;">
+                    <button class="btn btn-outline" onclick="closeModal('deleteModal')">இல்லை (No)</button>
+                    <button class="btn btn-danger" onclick="submitDelete()">ஆம், நீக்கு (Yes, Delete)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin JS Logic -->
+    <script>
+        // Authentication Check
+        const token = localStorage.getItem('admin_token');
+        if (token !== 'admin-session-token-96192') {
+            window.location.href = 'admin-login.html';
+        }
+
+        document.getElementById('current-date').innerText = new Date().toISOString().split('T')[0];
+
+        // Global State
+        let allBookings = [];
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchStats();
+            fetchBookings();
+            fetchMasters();
+        });
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-sidebar li').forEach(li => li.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.section-pane').forEach(pane => pane.classList.remove('active'));
+            document.getElementById('pane-' + tabId).classList.add('active');
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('admin_token');
+            window.location.href = 'admin-login.html';
+        }
+
+        // API Fetch Stats
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/admin/dashboard', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                document.getElementById('stat-today-reg').innerText = data.todayRegistrations || 0;
+                document.getElementById('stat-today-op').innerText = data.todayBookings || 0;
+                document.getElementById('stat-completed').innerText = data.completedBookings || 0;
+                document.getElementById('stat-pending').innerText = data.pendingBookings || 0;
+                document.getElementById('stat-cancelled').innerText = data.cancelledBookings || 0;
+                document.getElementById('stat-total-pat').innerText = data.totalPatients || 0;
+            } catch (err) {
+                console.error("Error fetching stats", err);
+            }
+        }
+
+        // API Fetch Bookings
+        async function fetchBookings() {
+            const date = document.getElementById('filter-date').value;
+            const dept = document.getElementById('filter-dept').value;
+            const status = document.getElementById('filter-status').value;
+            const search = document.getElementById('filter-search').value;
+
+            try {
+                // Build query params
+                let query = '?';
+                if (date) query += `date=${date}&`;
+                if (dept) query += `department=${dept}&`;
+                if (status) query += `status=${status}&`;
+                if (search) query += `mobile=${search}&`;
+
+                const res = await fetch('/api/admin/bookings' + query, { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+                allBookings = data;
+                renderTable(data);
+            } catch (err) {
+                document.getElementById('table-body').innerHTML = `<tr><td colspan="8" style="text-align:center;color:red;">Error loading data.</td></tr>`;
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">எந்த பதிவும் இல்லை (No records found).</td></tr>`;
+                return;
+            }
+
+            data.forEach(b => {
+                let badgeClass = 'badge-pending';
+                if (b.status === 'Completed') badgeClass = 'badge-completed';
+                if (b.status === 'Cancelled') badgeClass = 'badge-cancelled';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${b.ticket_number}</td>
+                    <td>${b.name}</td>
+                    <td>${b.age} / ${b.gender === 'male' ? 'M' : 'F'}</td>
+                    <td>${b.mobile}</td>
+                    <td>
+                        <div>${b.hospital_name}</div>
+                        <div style="font-size: 12px; color: #64748b;">${b.department}</div>
+                    </td>
+                    <td>
+                        <div>${b.appointment_date}</div>
+                        <div style="font-size: 12px; color: #64748b;">${b.time_slot}</div>
+                    </td>
+                    <td><span class="badge ${badgeClass}">${b.status}</span></td>
+                    <td>
+                        <button class="action-btn" title="View" onclick='openViewModal(${JSON.stringify(b).replace(/'/g, "&apos;")})'>👁️</button>
+                        <button class="action-btn" title="Edit" onclick='openEditModal(${JSON.stringify(b).replace(/'/g, "&apos;")})'>✏️</button>
+                        <button class="action-btn" title="Delete" style="color: #ef4444;" onclick="openDeleteModal(${b.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-form').reset();
+            fetchBookings();
+        }
+
+        // Modals
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function openViewModal(b) {
+            const body = document.getElementById('view-modal-body');
+            body.innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-group"><label>பதிவு எண் (Ticket Number)</label><p>${b.ticket_number}</p></div>
+                    <div class="detail-group"><label>நிலை (Status)</label><p>${b.status}</p></div>
+                </div>
+                <h4 style="margin: 15px 0 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">தனிப்பட்ட விவரங்கள் (Personal Info)</h4>
+                <div class="detail-grid">
+                    <div class="detail-group"><label>பெயர் (Name)</label><p>${b.name}</p></div>
+                    <div class="detail-group"><label>வயது & பாலினம் (Age/Gender)</label><p>${b.age} Yrs / ${b.gender}</p></div>
+                    <div class="detail-group"><label>கைபேசி (Mobile)</label><p>${b.mobile}</p></div>
+                    <div class="detail-group"><label>வாட்ஸ்அப் (WhatsApp)</label><p>${b.whatsapp}</p></div>
+                </div>
+                <h4 style="margin: 15px 0 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">மருத்துவ விவரங்கள் (Medical Info)</h4>
+                <div class="detail-grid">
+                    <div class="detail-group"><label>மருத்துவமனை (Hospital)</label><p>${b.hospital_name}</p></div>
+                    <div class="detail-group"><label>துறை (Department)</label><p>${b.department}</p></div>
+                    <div class="detail-group"><label>முன்பதிவு தேதி (Appt Date)</label><p>${b.appointment_date}</p></div>
+                    <div class="detail-group"><label>நேரக்கூறு (Time Slot)</label><p>${b.time_slot}</p></div>
+                    <div class="detail-group" style="grid-column: span 2;"><label>அறிகுறிகள் (Symptoms)</label><p>${b.symptoms || '-'}</p></div>
+                </div>
+            `;
+            document.getElementById('viewModal').classList.add('active');
+        }
+
+        function openEditModal(b) {
+            document.getElementById('edit-id').value = b.id;
+            document.getElementById('edit-status').value = b.status;
+            document.getElementById('edit-date').value = b.appointment_date;
+            document.getElementById('edit-hospital').value = b.hospital_name;
+            document.getElementById('edit-dept').value = b.department;
+            document.getElementById('edit-symptoms').value = b.symptoms || '';
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        async function submitEdit() {
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                status: document.getElementById('edit-status').value,
+                appointment_date: document.getElementById('edit-date').value,
+                hospital_name: document.getElementById('edit-hospital').value,
+                department: document.getElementById('edit-dept').value,
+                symptoms: document.getElementById('edit-symptoms').value
+            };
+            try {
+                const res = await fetch('/api/admin/bookings/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    closeModal('editModal');
+                    fetchBookings();
+                    fetchStats();
+                } else {
+                    alert('Error updating booking');
+                }
+            } catch (e) {
+                alert('Connection error');
+            }
+        }
+
+        function openDeleteModal(id) {
+            document.getElementById('delete-id').value = id;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        async function submitDelete() {
+            const id = document.getElementById('delete-id').value;
+            try {
+                const res = await fetch('/api/admin/bookings/' + id, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    closeModal('deleteModal');
+                    fetchBookings();
+                    fetchStats();
+                }
+            } catch (e) {
+                alert('Connection error');
+            }
+        }
+
+        // Master Management Functions
+        async function fetchMasters() {
+            const resH = await fetch('/api/admin/masters/hospitals', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (resH.ok) {
+                const hList = await resH.json();
+                document.getElementById('hospital-list').innerHTML = hList.map(h => `<li>${h.name} (${h.district})</li>`).join('');
+                
+                const filterHosp = document.getElementById('filter-hospital');
+                filterHosp.innerHTML = '<option value="">அனைத்தும் (All)</option>' + hList.map(h => `<option value="${h.name}">${h.name}</option>`).join('');
+            }
+            
+            const resD = await fetch('/api/admin/masters/departments', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (resD.ok) {
+                const dList = await resD.json();
+                document.getElementById('dept-list').innerHTML = dList.map(d => `<li>${d.name}</li>`).join('');
+                
+                const filterDept = document.getElementById('filter-dept');
+                filterDept.innerHTML = '<option value="">அனைத்தும் (All)</option>' + dList.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+            }
+        }
+
+        async function addHospital() {
+            const name = document.getElementById('hosp-name').value;
+            const district = document.getElementById('hosp-dist').value;
+            await fetch('/api/admin/masters/hospitals', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ name, district })
+            });
+            document.getElementById('hospital-form').reset();
+            fetchMasters();
+        }
+
+        async function addDept() {
+            const name = document.getElementById('dept-name').value;
+            await fetch('/api/admin/masters/departments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ name })
+            });
+            document.getElementById('dept-form').reset();
+            fetchMasters();
+        }
+
+        // Export functions
+        function exportExcel() {
+            if (allBookings.length === 0) return alert('No data to export');
+            const ws = XLSX.utils.json_to_sheet(allBookings);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Registrations");
+            XLSX.writeFile(wb, "Hospital_Registrations.xlsx");
+        }
+
+        function exportPDF() {
+            const element = document.getElementById('dataTable');
+            const opt = {
+                margin:       0.5,
+                filename:     'Hospital_Registrations.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

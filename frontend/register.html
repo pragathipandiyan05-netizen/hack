@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>குடிமகன் சுய பதிவு (Self Registration) | தமிழ்நாடு அரசு</title>
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Top Government Header -->
+    <header>
+        <div class="container header-inner">
+            <div class="gov-logos">
+                <img src="images/tn_gov_hd.png" class="logo-img" alt="தமிழ்நாடு அரசு">
+                <img src="images/dme_hd.png" class="logo-img" alt="மருத்துவக்கல்வி இயக்குநரகம்">
+            </div>
+            <div class="header-text">
+                <h1>மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம்</h1>
+                <h2>கீழ்ப்பாக்கம், சென்னை - 600 010.</h2>
+                <p>மக்களின் நலனுக்காக தரமான சுகாதார சேவைகள் உங்கள் அரசு மருத்துவமனையில்!</p>
+            </div>
+            <div class="gov-logos">
+                <img src="images/nhm_hd.png" class="logo-img" alt="தேசிய நலவாழ்வு குழுமம்">
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <div class="container nav-inner">
+            <ul class="nav-links">
+                <li><a href="index.html" id="nav-home">முகப்பு (Home)</a></li>
+                <li><a href="register.html" id="nav-register" class="active">சுய பதிவு (Self Registration)</a></li>
+                <li><a href="book.html" id="nav-book">OP சீட்டு முன்பதிவு</a></li>
+                <li><a href="ticket.html" id="nav-ticket">சீட்டு பதிவிறக்கம்</a></li>
+            </ul>
+            <ul class="nav-links admin-link">
+                <li><a href="admin.html" id="nav-admin">நிர்வாகம் (Admin)</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Registration Section -->
+    <main>
+        <div class="container" style="max-width: 800px;">
+            <div class="card">
+                <h3 class="card-title">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; color: var(--primary-color);"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    குடிமகன் சுய விவரப் பதிவு (Citizen Self Registration)
+                </h3>
+                <p style="margin-bottom: 25px; color: var(--text-secondary);">அரசு மருத்துவமனையில் முன்பதிவு செய்வதற்காக தங்களின் சுய விவரங்களை ஒருமுறை மட்டும் இங்கு பதிவு செய்யவும். தங்களின் தரவுகள் அனைத்தும் பாதுகாப்பாக வைக்கப்படும்.</p>
+                
+                <div id="alert-container"></div>
+
+                <form id="register-form" novalidate>
+                    <!-- Name & DOB -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">முழுப் பெயர் (Full Name) *</label>
+                            <input type="text" id="name" name="name" class="form-control" placeholder="அஞ்சலி குமார்" required>
+                        </div>
+                        <div class="form-row" style="grid-template-columns: 3fr 2fr; gap: 10px;">
+                            <div class="form-group">
+                                <label for="dob">பிறந்த தேதி (DOB) *</label>
+                                <input type="date" id="dob" name="dob" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="age">வயது (Age) *</label>
+                                <input type="number" id="age" name="age" class="form-control" placeholder="32" readonly required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gender & Aadhaar -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">பாலினம் (Gender) *</label>
+                            <select id="gender" name="gender" class="form-control" required>
+                                <option value="" disabled selected>பாலினத்தைத் தேர்ந்தெடுக்கவும்</option>
+                                <option value="Male">ஆண் (Male)</option>
+                                <option value="Female">பெண் (Female)</option>
+                                <option value="Transgender">மூன்றாம் பாலினம் (Transgender)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="aadhaar">ஆதார் எண் (Aadhaar Number) - விருப்பப்பட்டால்</label>
+                            <input type="text" id="aadhaar" name="aadhaar" class="form-control" placeholder="12 இலக்க எண்" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            <small style="color: var(--text-secondary); font-size: 0.8rem;">எண்கள் மட்டும் (Digits only) - 12 இலக்கங்கள்</small>
+                        </div>
+                    </div>
+
+                    <!-- Mobile & WhatsApp Numbers -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mobile">கைபேசி எண் (Mobile Number) *</label>
+                            <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="10 இலக்க கைபேசி எண்" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                            <small style="color: var(--text-secondary); font-size: 0.8rem;">எண்கள் மட்டும் (Digits only) - 10 இலக்கங்கள்</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="whatsapp">வாட்ஸ்அப் எண் (WhatsApp Number) *</label>
+                            <input type="tel" id="whatsapp" name="whatsapp" class="form-control" placeholder="10 இலக்க வாட்ஸ்அப் எண்" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                            <div style="margin-top: 5px;">
+                                <input type="checkbox" id="same-number-chk">
+                                <label for="same-number-chk" style="display: inline; font-size: 0.85rem; font-weight: normal; color: var(--text-secondary); cursor: pointer;">கைபேசி எண்ணே வாட்ஸ்அப் எண்</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address & District -->
+                    <div class="form-group">
+                        <label for="address">முகவரி (Address) *</label>
+                        <textarea id="address" name="address" class="form-control" rows="3" placeholder="கதவு எண், தெருப் பெயர், ஊர்..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="district">மாவட்டம் (District) *</label>
+                        <select id="district" name="district" class="form-control" required>
+                            <option value="" disabled selected>மாவட்டத்தைத் தேர்ந்தெடுக்கவும்</option>
+                            <option value="Chennai">சென்னை (Chennai)</option>
+                            <option value="Coimbatore">கோயம்புத்தூர் (Coimbatore)</option>
+                            <option value="Cuddalore">கடலூர் (Cuddalore)</option>
+                            <option value="Dharmapuri">தர்மபுரி (Dharmapuri)</option>
+                            <option value="Dindigul">திண்டுக்கல் (Dindigul)</option>
+                            <option value="Erode">ஈரோடு (Erode)</option>
+                            <option value="Kancheepuram">காஞ்சிபுரம் (Kancheepuram)</option>
+                            <option value="Kanyakumari">கன்னியாகுமரி (Kanyakumari)</option>
+                            <option value="Karur">கரூர் (Karur)</option>
+                            <option value="Madurai">மதுரை (Madurai)</option>
+                            <option value="Nagapattinam">நாகப்பட்டினம் (Nagapattinam)</option>
+                            <option value="Namakkal">நாமக்கல் (Namakkal)</option>
+                            <option value="Nilgiris">நீலகிரி (Nilgiris)</option>
+                            <option value="Perambalur">பெரம்பலூர் (Perambalur)</option>
+                            <option value="Pudukkottai">புதுக்கோட்டை (Pudukkottai)</option>
+                            <option value="Ramanathapuram">இராமநாதபுரம் (Ramanathapuram)</option>
+                            <option value="Salem">சேலம் (Salem)</option>
+                            <option value="Sivaganga">சிவகங்கை (Sivaganga)</option>
+                            <option value="Thanjavur">தஞ்சாவூர் (Thanjavur)</option>
+                            <option value="Theni">தேனி (Theni)</option>
+                            <option value="Thiruvallur">திருவள்ளூர் (Thiruvallur)</option>
+                            <option value="Thiruvarur">திருவாரூர் (Thiruvarur)</option>
+                            <option value="Thoothukudi">தூத்துக்குடி (Thoothukudi)</option>
+                            <option value="Tiruchirappalli">திருச்சிராப்பள்ளி (Tiruchirappalli)</option>
+                            <option value="Tirunelveli">திருநெல்வேலி (Tirunelveli)</option>
+                            <option value="Tiruppur">திருப்பூர் (Tiruppur)</option>
+                            <option value="Tiruvannamalai">திருவண்ணாமலை (Tiruvannamalai)</option>
+                            <option value="Vellore">வேலூர் (Vellore)</option>
+                            <option value="Viluppuram">விழுப்புரம் (Viluppuram)</option>
+                            <option value="Virudhunagar">விருதுநகர் (Virudhunagar)</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: flex-end;">
+                        <button type="reset" class="btn btn-outline" style="color: var(--text-secondary); border-color: var(--text-light);">அழி (Reset)</button>
+                        <button type="submit" class="btn btn-secondary">விவரங்களைப் பதிவு செய் (Register)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-banner">
+            நலமான தமிழ்நாடு - ஆரோக்கியமான மக்கள்
+        </div>
+        <div class="container">
+            <p class="footer-text">© 2026 தமிழ்நாடு அரசு - மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம், சென்னை-10. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</p>
+        </div>
+    </footer>
+
+    <!-- Frontend logic scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        // Automatic Age Calculation from DOB
+        const dobInput = document.getElementById('dob');
+        const ageInput = document.getElementById('age');
+
+        dobInput.addEventListener('change', () => {
+            const birthDate = new Date(dobInput.value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            ageInput.value = isNaN(age) ? '' : Math.max(0, age);
+        });
+
+        // Copy mobile number to whatsapp if checked
+        const sameNumChk = document.getElementById('same-number-chk');
+        const mobileInput = document.getElementById('mobile');
+        const whatsappInput = document.getElementById('whatsapp');
+
+        sameNumChk.addEventListener('change', () => {
+            if (sameNumChk.checked) {
+                whatsappInput.value = mobileInput.value;
+                whatsappInput.readOnly = true;
+            } else {
+                whatsappInput.readOnly = false;
+            }
+        });
+
+        mobileInput.addEventListener('input', () => {
+            if (sameNumChk.checked) {
+                whatsappInput.value = mobileInput.value;
+            }
+        });
+
+        // Form Submission logic
+        const form = document.getElementById('register-form');
+        const alertContainer = document.getElementById('alert-container');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            alertContainer.innerHTML = ''; // Clear alerts
+
+            const name = document.getElementById('name').value.trim();
+            const dob = dobInput.value;
+            const age = ageInput.value;
+            const gender = document.getElementById('gender').value;
+            const mobile = mobileInput.value.trim();
+            const whatsapp = whatsappInput.value.trim();
+            const address = document.getElementById('address').value.trim();
+            const district = document.getElementById('district').value;
+            const aadhaar = document.getElementById('aadhaar').value.trim();
+
+            // Client side validation
+            if (!name || !dob || !age || !gender || !mobile || !whatsapp || !address || !district) {
+                showAlert('தயவுசெய்து அனைத்து கட்டாய (*) விவரங்களையும் நிரப்பவும்.', 'danger');
+                return;
+            }
+
+            if (!/^\d{10}$/.test(mobile)) {
+                showAlert('கைபேசி எண் 10 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                return;
+            }
+
+            if (!/^\d{10}$/.test(whatsapp)) {
+                showAlert('வாட்ஸ்அப் எண் 10 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                return;
+            }
+
+            if (aadhaar && !/^\d{12}$/.test(aadhaar)) {
+                showAlert('ஆதார் எண் 12 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, dob, age, gender, mobile, whatsapp, address, district, aadhaar })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('தங்களின் சுய விவரங்கள் வெற்றிகரமாகப் பதிவு செய்யப்பட்டன! OP முன்பதிவுப் பக்கத்திற்குச் செல்கிறது...', 'success');
+                    setTimeout(() => {
+                        // Store registered mobile in sessionStorage to auto-fill booking page
+                        sessionStorage.setItem('registered_mobile', mobile);
+                        window.location.href = 'book.html';
+                    }, 2000);
+                } else {
+                    showAlert(data.error || 'பதிவு செய்வதில் தோல்வி.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('சர்வர் இணைப்பில் கோளாறு. பின்னர் முயற்சிக்கவும்.', 'danger');
+            }
+        });
+
+        function showAlert(msg, type) {
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

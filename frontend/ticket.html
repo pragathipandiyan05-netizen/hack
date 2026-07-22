@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>வெளிநோயாளி (OP) சீட்டு விபரம் | தமிழ்நாடு அரசு</title>
+    <link rel="stylesheet" href="css/style.css">
+    </head>
+<body>
+    <!-- Top Government Header -->
+    <header>
+        <div class="container header-inner">
+            <div class="gov-logos">
+                <img src="images/tn_gov_hd.png" class="logo-img" alt="தமிழ்நாடு அரசு">
+                <img src="images/dme_hd.png" class="logo-img" alt="மருத்துவக்கல்வி இயக்குநரகம்">
+            </div>
+            <div class="header-text">
+                <h1>மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம்</h1>
+                <h2>கீழ்ப்பாக்கம், சென்னை - 600 010.</h2>
+                <p>மக்களின் நலனுக்காக தரமான சுகாதார சேவைகள் உங்கள் அரசு மருத்துவமனையில்!</p>
+            </div>
+            <div class="gov-logos">
+                <img src="images/nhm_hd.png" class="logo-img" alt="தேசிய நலவாழ்வு குழுமம்">
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <div class="container nav-inner">
+            <ul class="nav-links">
+                <li><a href="index.html" id="nav-home">முகப்பு (Home)</a></li>
+                <li><a href="register.html" id="nav-register">சுய பதிவு (Self Registration)</a></li>
+                <li><a href="book.html" id="nav-book">OP சீட்டு முன்பதிவு</a></li>
+                <li><a href="ticket.html" id="nav-ticket" class="active">சீட்டு பதிவிறக்கம்</a></li>
+            </ul>
+            <ul class="nav-links admin-link">
+                <li><a href="admin.html" id="nav-admin">நிர்வாகம் (Admin)</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main>
+        <div class="container" style="max-width: 600px;">
+            
+            <div id="alert-container" class="no-print"></div>
+
+            <!-- Lookup Form: Shown if no ticket parameter -->
+            <div id="lookup-card" class="card no-print" style="margin-bottom: 25px; display: none;">
+                <h3 class="card-title">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; color: var(--primary-color);"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    OP சீட்டைத் தேடுக
+                </h3>
+                <p style="margin-bottom: 15px; color: var(--text-secondary);">தங்களின் முன்பதிவு செய்யப்பட்ட <b>OP சீட்டு எண்</b>-னை உள்ளிட்டுத் தேடவும்.</p>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="lookup-ticket-input" class="form-control" placeholder="எ.கா: TN-OP-20260722-1234">
+                    <button type="button" id="btn-lookup-ticket" class="btn btn-secondary">தேடு (Search)</button>
+                </div>
+            </div>
+
+            <!-- OP Ticket Display Box -->
+            <div id="ticket-display" style="display: none;">
+                <div class="ticket-box">
+                    <div class="ticket-header">
+                        <!-- Government Logo Representation inside ticket -->
+                        <span class="ticket-gov-name">தமிழ்நாடு அரசு - மருத்துவத்துறை</span>
+                        <div class="ticket-title">வெளிநோயாளி (OP) சீட்டு</div>
+                        <span style="font-size: 0.8rem; background: var(--bg-light); padding: 2px 10px; border-radius: 50px; display: inline-block; margin-top: 5px; font-weight: bold; border: 1px solid var(--border-color);" id="ticket-status-label">-</span>
+                    </div>
+
+                    <!-- Ticket details -->
+                    <div class="ticket-row">
+                        <span class="ticket-label">சீட்டு எண் (Ticket No)</span>
+                        <span class="ticket-value" id="ticket-no" style="color: var(--secondary-color); font-size: 1.1rem;">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">மருத்துவமனை (Hospital)</span>
+                        <span class="ticket-value" id="ticket-hospital">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">சிகிச்சைத் துறை (Department)</span>
+                        <span class="ticket-value" id="ticket-dept">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">முன்பதிவு தேதி (Date)</span>
+                        <span class="ticket-value" id="ticket-date">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">நேரம் (Time Slot)</span>
+                        <span class="ticket-value" id="ticket-time">-</span>
+                    </div>
+
+                    <div style="margin-top: 15px; border-top: 2px solid var(--bg-light); padding-top: 10px;">
+                        <h4 style="font-size: 0.95rem; color: var(--secondary-color); font-weight: 700; margin-bottom: 5px;">நோயாளி விவரம் (Patient Details)</h4>
+                        <div class="ticket-row">
+                            <span class="ticket-label">நோயாளி பெயர் (Name)</span>
+                            <span class="ticket-value" id="ticket-patient-name">-</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span class="ticket-label">வயது / பாலினம் (Age/Sex)</span>
+                            <span class="ticket-value" id="ticket-patient-gender">-</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span class="ticket-label">கைபேசி எண் (Mobile)</span>
+                            <span class="ticket-value" id="ticket-patient-mobile">-</span>
+                        </div>
+                    </div>
+
+                    <!-- QR Code container -->
+                    <div class="ticket-qr">
+                        <img id="qr-code-img" src="" alt="OP Ticket QR Code">
+                    </div>
+
+                    <!-- Guidelines -->
+                    <div class="ticket-footer">
+                        <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px; font-size: 0.9rem; text-align: left;">முக்கிய அறிவுரைகள்:</h4>
+                        <ol style="text-align: left; padding-left: 15px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 5px;">
+                            <li>தங்களின் டோக்கன் நேரத்திற்கு 15 நிமிடங்கள் முன்னதாக மருத்துவமனைக்கு வரவும்.</li>
+                            <li>இந்த சீட்டினை அச்சிட்டோ அல்லது தங்களின் மொபைல் வாட்ஸ்அப்பிற்கு வந்த செய்தியையோ காண்பிக்கவும்.</li>
+                            <li>ஆதார் அட்டை அல்லது ஏதேனும் ஒரு அரசு அடையாள அட்டையை உடன் கொண்டு வரவும்.</li>
+                        </ol>
+                        <p style="margin-top: 15px; font-size: 0.8rem; font-weight: bold; color: var(--primary-color);">* உங்கள் நலம் - எங்கள் இலட்சியம்! *</p>
+                    </div>
+                </div>
+
+                <!-- Print Action Button -->
+                <div style="margin-top: 20px; display: flex; gap: 15px;" class="no-print">
+                    <button type="button" class="btn btn-outline" style="flex: 1;" onclick="window.print()">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="vertical-align: middle;"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                        அச்சிடு அல்லது PDF சேமி (Print / Save)
+                    </button>
+                    <a href="book.html" class="btn btn-secondary" style="flex: 1; text-align: center;">புதிய முன்பதிவு செய்க (New Booking)</a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print">
+        <div class="footer-banner">
+            நலமான தமிழ்நாடு - ஆரோக்கியமான மக்கள்
+        </div>
+        <div class="container">
+            <p class="footer-text">© 2026 தமிழ்நாடு அரசு - மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம், சென்னை-10.</p>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        const alertContainer = document.getElementById('alert-container');
+        const lookupCard = document.getElementById('lookup-card');
+        const ticketDisplay = document.getElementById('ticket-display');
+
+        // Form lookups
+        const btnLookup = document.getElementById('btn-lookup-ticket');
+        const lookupInput = document.getElementById('lookup-ticket-input');
+
+        // Fields
+        const ticketNoEl = document.getElementById('ticket-no');
+        const ticketHospitalEl = document.getElementById('ticket-hospital');
+        const ticketDeptEl = document.getElementById('ticket-dept');
+        const ticketDateEl = document.getElementById('ticket-date');
+        const ticketTimeEl = document.getElementById('ticket-time');
+        const ticketStatusEl = document.getElementById('ticket-status-label');
+        
+        const patNameEl = document.getElementById('ticket-patient-name');
+        const patGenderEl = document.getElementById('ticket-patient-gender');
+        const patMobileEl = document.getElementById('ticket-patient-mobile');
+        const qrCodeImg = document.getElementById('qr-code-img');
+
+        // Function to fetch and render ticket
+        async function fetchTicket(ticketNumber) {
+            alertContainer.innerHTML = '';
+            ticketDisplay.style.display = 'none';
+
+            if (!ticketNumber || ticketNumber.trim() === '') {
+                showAlert('தவறான சீட்டு எண்.', 'danger');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/ticket/${ticketNumber.trim()}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Populate
+                    ticketNoEl.innerText = data.ticket_number;
+                    ticketHospitalEl.innerText = getHospitalTamil(data.hospital_name);
+                    ticketDeptEl.innerText = getDeptTamil(data.department);
+                    ticketDateEl.innerText = formatDateTamil(data.appointment_date);
+                    ticketTimeEl.innerText = getTimeSlotTamil(data.time_slot);
+                    
+                    // Status Badge
+                    ticketStatusEl.innerText = getStatusTamil(data.status);
+                    ticketStatusEl.className = 'status-badge ' + getStatusClass(data.status);
+
+                    patNameEl.innerText = data.name;
+                    patGenderEl.innerText = `${data.age} / ${getGenderTamil(data.gender)}`;
+                    patMobileEl.innerText = data.mobile;
+
+                    // QR Code content - store ticket properties
+                    const qrText = `Ticket: ${data.ticket_number}\nPatient: ${data.name}\nDept: ${data.department}\nDate: ${data.appointment_date}\nStatus: ${data.status}`;
+                    // Set QR Image URL
+                    qrCodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrText)}`;
+
+                    // Show ticket display
+                    ticketDisplay.style.display = 'block';
+                    lookupCard.style.display = 'none'; // hide lookup search once we have the ticket
+                } else {
+                    showAlert(data.error || 'சீட்டு எண் காணப்படவில்லை. விவரங்களை மீண்டும் சரிபார்க்கவும்.', 'danger');
+                    lookupCard.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('தகவல்களைப் பெறுவதில் சர்வர் பிழை.', 'danger');
+                lookupCard.style.display = 'block';
+            }
+        }
+
+        // Event listener for lookup button
+        btnLookup.addEventListener('click', () => {
+            fetchTicket(lookupInput.value.trim());
+        });
+
+        // Initialize based on URL parameter
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ticketParam = urlParams.get('ticket');
+
+            if (ticketParam) {
+                fetchTicket(ticketParam);
+            } else {
+                lookupCard.style.display = 'block';
+            }
+        });
+
+        // Translations & mappings
+        function getGenderTamil(val) {
+            if (val === 'Male') return 'ஆண்';
+            if (val === 'Female') return 'பெண்';
+            return 'மூன்றாம் பாலினம்';
+        }
+
+        function getHospitalTamil(val) {
+            const h = {
+                'Kilpauk Medical College Hospital, Chennai': 'கீழ்ப்பாக்கம் அரசு மருத்துவமனை, சென்னை',
+                'Rajiv Gandhi Government General Hospital, Chennai': 'ராஜீவ் காந்தி அரசு பொது மருத்துவமனை, சென்னை',
+                'Government Stanley Hospital, Chennai': 'அரசு ஸ்டான்லி மருத்துவமனை, சென்னை',
+                'Government Rajaji Hospital, Madurai': 'மதுரை அரசு இராஜாஜி மருத்துவமனை',
+                'Government Medical College Hospital, Coimbatore': 'கோவை அரசு மருத்துவக் கல்லூரி மருத்துவமனை'
+            };
+            return h[val] || val;
+        }
+
+        function getDeptTamil(val) {
+            const d = {
+                'General Medicine': 'பொது மருத்துவம்',
+                'Pediatrics': 'குழந்தை மருத்துவம்',
+                'Orthopaedics': 'எலும்பியல்',
+                'Gynaecology': 'மகப்பேறு மருத்துவம்',
+                'Cardiology': 'இருதயவியல்',
+                'Ophthalmology': 'கண் மருத்துவம்',
+                'Dermatology': 'தோல் மருத்துவம்'
+            };
+            return d[val] || val;
+        }
+
+        function getTimeSlotTamil(val) {
+            if (val.includes('Morning')) return 'முற்பகல் (காலை 8:00 - மதியம் 12:00)';
+            if (val.includes('Afternoon')) return 'பிற்பகல் (மதியம் 2:00 - மாலை 4:00)';
+            return val;
+        }
+
+        function getStatusTamil(val) {
+            if (val === 'Pending') return 'நிலுவையில் உள்ளது (Pending)';
+            if (val === 'Checked-In') return 'வருகை தந்துள்ளார் (Checked-In)';
+            if (val === 'Completed') return 'சிகிச்சை முடிந்தது (Completed)';
+            if (val === 'Cancelled') return 'இரத்து செய்யப்பட்டது (Cancelled)';
+            return val;
+        }
+
+        function getStatusClass(val) {
+            if (val === 'Pending') return 'status-pending';
+            if (val === 'Checked-In') return 'status-checked';
+            if (val === 'Completed') return 'status-completed';
+            if (val === 'Cancelled') return 'status-cancelled';
+            return '';
+        }
+
+        function formatDateTamil(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`; // DD-MM-YYYY
+            }
+            return dateStr;
+        }
+
+        function showAlert(msg, type) {
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+        }
+    </script>
+</body>
+</html>

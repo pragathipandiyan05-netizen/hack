@@ -1,0 +1,19 @@
+{
+  "name": "nalam-ai-backend",
+  "version": "1.0.0",
+  "description": "Nalam AI - Tamil Nadu Govt Healthcare OP Booking System (Backend)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["healthcare", "tamil-nadu", "nalam-ai"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "sqlite3": "^6.0.1"
+  }
+}
