@@ -1,19 +1,19 @@
 {
-  "name": "nalam-ai-backend",
+  "name": "hackathon",
   "version": "1.0.0",
-  "description": "Nalam AI - Tamil Nadu Govt Healthcare OP Booking System (Backend)",
+  "description": "",
   "main": "server.js",
-  "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["healthcare", "tamil-nadu", "nalam-ai"],
+  "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "sqlite3": "^6.0.1"
+    "mysql2": "^3.23.1"
   }
 }
