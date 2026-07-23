@@ -4,12 +4,10 @@ const path = require('path');
 const { db, hashPassword } = require('./database');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Admin Authorization Middleware
 function requireAdmin(req, res, next) {
@@ -285,7 +283,23 @@ app.post('/api/admin/bookings/:id/status', requireAdmin, (req, res) => {
     });
 });
 
-// Start the server
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+// Start the independent servers
+
+const FRONTEND_PORT = 3000;
+const ADMIN_PORT = 3001;
+
+// 1. Frontend Server
+const frontendServer = express();
+frontendServer.use(express.static(path.join(__dirname, '..', 'frontend')));
+frontendServer.use(app); // API routes
+frontendServer.listen(FRONTEND_PORT, () => {
+    console.log(`Frontend Website is running on http://localhost:${FRONTEND_PORT}`);
+});
+
+// 2. Admin Server
+const adminServer = express();
+adminServer.use(express.static(path.join(__dirname, '..', 'admin'), { index: 'admin-login.html' }));
+adminServer.use(app); // API routes
+adminServer.listen(ADMIN_PORT, () => {
+    console.log(`Admin Portal is running on http://localhost:${ADMIN_PORT}`);
 });

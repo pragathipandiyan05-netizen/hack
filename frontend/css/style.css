@@ -87,15 +87,15 @@ header {
 .gov-logos {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 20px;
 }
 
 .logo-img {
-    height: 75px;
+    height: 90px;
     width: auto;
     object-fit: contain;
-    image-rendering: auto;
-    background-color: transparent;
+    image-rendering: high-quality;
+    image-rendering: -webkit-optimize-contrast;
 }
 
 .header-text {
@@ -138,13 +138,15 @@ header {
 
 .nav-inner {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
 }
 
 .nav-links {
     display: flex;
     list-style: none;
+    width: 100%;
+    justify-content: space-evenly;
 }
 
 .nav-links a {
@@ -212,6 +214,44 @@ header {
     margin-bottom: 20px;
     box-shadow: 0 4px 10px rgba(217, 119, 6, 0.4);
     animation: pulse 2s infinite;
+}
+
+.hero-btn-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.hero-btn {
+    width: 420px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .hero-btn-wrapper {
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
+        width: 100%;
+    }
+    .hero-btn {
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+        height: auto;
+        padding: 15px 10px;
+    }
 }
 
 /* Call to Action Buttons */
@@ -775,13 +815,23 @@ table.admin-table tr:hover {
 
 @media (max-width: 600px) {
     .header-inner {
-        display: flex;
-        flex-direction: column;
+        /* Keep on same line as requested: Do NOT stack logos */
+        flex-direction: row; 
         text-align: center;
-        padding: 0 20px;
+        gap: 5px;
+        padding: 0 5px;
     }
     .logo-img {
-        height: 50px;
+        height: 40px;
+    }
+    .header-text h1 {
+        font-size: 0.9rem;
+    }
+    .header-text h2 {
+        font-size: 0.75rem;
+    }
+    .header-text p {
+        font-size: 0.65rem;
     }
     .stat-card-grid {
         grid-template-columns: 1fr;

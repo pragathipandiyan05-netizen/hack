@@ -362,13 +362,13 @@
                     <div style="display: flex; gap: 15px; align-items: flex-end; max-width: 500px;">
                         <div class="form-group mb-0" style="flex: 1;">
                             <label>முதல் (From Date)</label>
-                            <input type="date" class="form-control">
+                            <input type="date" class="form-control" id="csv-from-date">
                         </div>
                         <div class="form-group mb-0" style="flex: 1;">
                             <label>வரை (To Date)</label>
-                            <input type="date" class="form-control">
+                            <input type="date" class="form-control" id="csv-to-date">
                         </div>
-                        <button class="btn btn-primary" onclick="alert('Report generated successfully!')">Generate CSV</button>
+                        <button class="btn btn-primary" onclick="generateCSV()">Generate CSV</button>
                     </div>
                 </div>
             </div>
@@ -579,10 +579,16 @@
                         <div style="font-size: 12px; color: #64748b;">${b.time_slot}</div>
                     </td>
                     <td><span class="badge ${badgeClass}">${b.status}</span></td>
-                    <td>
-                        <button class="action-btn" title="View" onclick='openViewModal(${JSON.stringify(b).replace(/'/g, "&apos;")})'>👁️</button>
-                        <button class="action-btn" title="Edit" onclick='openEditModal(${JSON.stringify(b).replace(/'/g, "&apos;")})'>✏️</button>
-                        <button class="action-btn" title="Delete" style="color: #ef4444;" onclick="openDeleteModal(${b.id})">🗑️</button>
+                    <td style="white-space: nowrap;">
+                        <button class="action-btn" title="View" onclick='openViewModal(${JSON.stringify(b).replace(/'/g, "&apos;")})' style="display: inline-flex; align-items: center; justify-content: center; padding: 4px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                        <button class="action-btn" title="Edit" onclick='openEditModal(${JSON.stringify(b).replace(/'/g, "&apos;")})' style="display: inline-flex; align-items: center; justify-content: center; padding: 4px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button class="action-btn" title="Delete" style="color: #ef4444; display: inline-flex; align-items: center; justify-content: center; padding: 4px;" onclick="openDeleteModal(${b.id})">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -747,6 +753,81 @@
                 jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
             };
             html2pdf().set(opt).from(element).save();
+        }
+
+        async function generateCSV() {
+            const fromDate = document.getElementById('csv-from-date').value;
+            const toDate = document.getElementById('csv-to-date').value;
+
+            if (!fromDate || !toDate) {
+                alert('Please select both From Date and To Date');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/bookings', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error('Failed to fetch data');
+                const data = await res.json();
+                
+                const filteredData = data.filter(b => {
+                    const createdDate = b.created_at.split(' ')[0].split('T')[0];
+                    return createdDate >= fromDate && createdDate <= toDate;
+                });
+
+                if (filteredData.length === 0) {
+                    alert('No records found for the selected date range.');
+                    return;
+                }
+
+                const headers = [
+                    'Registration ID', 'Patient Name', 'Aadhaar Number', 'Mobile Number', 
+                    'Gender', 'District', 'Hospital Name', 'Department', 'Doctor', 
+                    'Appointment Date', 'Appointment Time', 'Registration Status', 'Created Date'
+                ];
+                const csvRows = [headers.join(',')];
+
+                for (const row of filteredData) {
+                    const values = [
+                        row.ticket_number,
+                        row.name,
+                        row.aadhaar || 'N/A',
+                        row.mobile,
+                        row.gender === 'male' ? 'Male' : (row.gender === 'female' ? 'Female' : row.gender),
+                        row.district || 'N/A',
+                        row.hospital_name,
+                        row.department,
+                        'N/A',
+                        row.appointment_date,
+                        row.time_slot,
+                        row.status,
+                        row.created_at
+                    ].map(val => '"' + String(val).replace(/"/g, '""') + '"');
+                    
+                    csvRows.push(values.join(','));
+                }
+
+                const csvString = csvRows.join('\n');
+                const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const today = new Date().toISOString().split('T')[0];
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `Hospital_Report_${today}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                setTimeout(() => {
+                    alert('Report generated successfully!');
+                }, 100);
+
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred while generating the report.');
+            }
         }
     </script>
 </body>

@@ -214,6 +214,40 @@ header {
     animation: pulse 2s infinite;
 }
 
+.hero-btn-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-btn {
+    width: 350px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .hero-btn-wrapper {
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
+        width: 100%;
+    }
+    .hero-btn {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
 /* Call to Action Buttons */
 .btn {
     display: inline-flex;
