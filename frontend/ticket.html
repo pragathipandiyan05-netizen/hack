@@ -28,7 +28,12 @@
     <!-- Navigation Bar -->
     <nav class="nav-bar">
         <div class="container nav-inner">
+            <div class="mobile-menu-toggle" onclick="toggleMobileNav()">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </div>
+            <div class="mobile-menu-overlay" onclick="toggleMobileNav()"></div>
             <ul class="nav-links">
+                <div class="mobile-menu-close" onclick="toggleMobileNav()">&times;</div>
                 <li><a href="index.html" id="nav-home">முகப்பு (Home)</a></li>
                 <li><a href="register.html" id="nav-register">சுய பதிவு (Self Registration)</a></li>
                 <li><a href="book.html" id="nav-book">OP சீட்டு முன்பதிவு</a></li>
@@ -300,6 +305,19 @@
             alertContainer.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
         }
     </script>
+<script>
+function toggleMobileNav() {
+    document.querySelector(".nav-links").classList.toggle("active-drawer");
+    document.querySelector(".mobile-menu-overlay").classList.toggle("active");
+}
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", () => {
+        document.querySelector(".nav-links").classList.remove("active-drawer");
+        document.querySelector(".mobile-menu-overlay").classList.remove("active");
+    });
+});
+</script>
 </body>
 </html>
+
 
