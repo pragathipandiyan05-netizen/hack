@@ -185,37 +185,94 @@
         
         .section-pane { display: none; }
         .section-pane.active { display: block; }
+        .admin-mobile-topnav { display: none; }
+        .admin-drawer-overlay { display: none; }
+        .admin-drawer-close { display: none; }
 
         @media (max-width: 768px) {
             .admin-layout {
                 flex-direction: column;
             }
-            .admin-sidebar {
+            /* Show Mobile Navbar at the Very Top (Top Left) */
+            .admin-mobile-topnav {
+                display: block;
+                order: -10;
                 width: 100%;
-                padding: 10px 0;
+                background-color: var(--secondary-color);
+                color: white;
+                padding: 12px 20px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                z-index: 200;
+            }
+            .admin-mobile-nav-inner {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                cursor: pointer;
+                font-size: 16px;
+                font-weight: 600;
+            }
+            header {
+                order: -5;
+                width: 100%;
+            }
+            /* Convert Sidebar into Sliding Drawer from Left */
+            .admin-sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 260px;
+                height: 100vh;
+                background-color: var(--secondary-color);
+                z-index: 3000;
+                transition: left 0.3s ease;
+                box-shadow: 2px 0 12px rgba(0,0,0,0.5);
+                padding: 60px 0 20px 0;
+            }
+            .admin-sidebar.active-drawer {
+                left: 0;
             }
             .admin-sidebar ul {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: space-around;
-                gap: 6px;
-                padding: 0 10px;
+                display: block;
+                padding: 0;
             }
             .admin-sidebar li {
-                flex: 1 1 45%;
-                text-align: center;
-                padding: 12px 6px;
-                border-left: none;
-                border-bottom: 3px solid transparent;
-                border-radius: 6px;
-                background: rgba(255, 255, 255, 0.08);
-                font-size: 13px;
-                font-weight: 500;
+                display: block;
+                width: 100%;
+                text-align: left;
+                padding: 15px 25px;
+                border-left: 4px solid transparent;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 0;
+                background: transparent;
+                font-size: 15px;
             }
             .admin-sidebar li.active {
-                border-left: none;
-                border-bottom-color: var(--accent-color);
-                background: rgba(255, 255, 255, 0.2);
+                background-color: rgba(255, 255, 255, 0.2);
+                border-left-color: var(--accent-color);
+            }
+            .admin-drawer-close {
+                display: block;
+                position: absolute;
+                top: 15px;
+                right: 20px;
+                color: white;
+                font-size: 2rem;
+                cursor: pointer;
+                line-height: 1;
+            }
+            .admin-drawer-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 2500;
+                display: none;
+            }
+            .admin-drawer-overlay.active {
+                display: block;
             }
             .admin-content {
                 padding: 15px 10px;
@@ -304,16 +361,24 @@
         </div>
     </header>
 
-    <!-- NOTE: The blue public navigation bar is intentionally OMITTED here to keep Admin completely separate! -->
+    <!-- Mobile Admin Top Navigation Bar (Phone View Only) -->
+    <nav class="admin-mobile-topnav">
+        <div class="admin-mobile-nav-inner" onclick="toggleAdminDrawer()">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            <span>நிர்வாக பட்டி (Admin Menu)</span>
+        </div>
+    </nav>
+    <div class="admin-drawer-overlay" onclick="toggleAdminDrawer()"></div>
 
     <div class="admin-layout">
         <!-- Sidebar Navigation -->
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-drawer-close" onclick="toggleAdminDrawer()">&times;</div>
             <ul>
-                <li class="active" onclick="switchTab('dashboard')">முன்பதிவுகள் (Dashboard)</li>
-                <li onclick="switchTab('masters')">மாஸ்டர் மேலாண்மை (Masters)</li>
-                <li onclick="switchTab('reports')">அறிக்கைகள் (Reports)</li>
-                <li onclick="switchTab('profile')">நிர்வாகி (Profile)</li>
+                <li class="active" onclick="switchTab('dashboard'); closeAdminDrawer();">முன்பதிவுகள் (Dashboard)</li>
+                <li onclick="switchTab('masters'); closeAdminDrawer();">மாஸ்டர் மேலாண்மை (Masters)</li>
+                <li onclick="switchTab('reports'); closeAdminDrawer();">அறிக்கைகள் (Reports)</li>
+                <li onclick="switchTab('profile'); closeAdminDrawer();">நிர்வாகி (Profile)</li>
             </ul>
         </aside>
 
@@ -964,6 +1029,18 @@
             } catch (err) {
                 console.error(err);
                 alert('An error occurred while generating the report.');
+            }
+        }
+        function toggleAdminDrawer() {
+            if (window.innerWidth <= 768) {
+                document.getElementById("adminSidebar").classList.toggle("active-drawer");
+                document.querySelector(".admin-drawer-overlay").classList.toggle("active");
+            }
+        }
+        function closeAdminDrawer() {
+            if (window.innerWidth <= 768) {
+                document.getElementById("adminSidebar").classList.remove("active-drawer");
+                document.querySelector(".admin-drawer-overlay").classList.remove("active");
             }
         }
     </script>
