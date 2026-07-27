@@ -524,12 +524,16 @@
                 document.getElementById('stat-total-pat').innerText = data.totalPatients || 0;
             } catch (err) {
                 console.warn("Vercel demo mode stats active");
-                document.getElementById('stat-today-reg').innerText = '14';
-                document.getElementById('stat-today-op').innerText = '12';
+                let extraCount = 0;
+                try {
+                    extraCount = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]').length;
+                } catch(e) {}
+                document.getElementById('stat-today-reg').innerText = (14 + extraCount).toString();
+                document.getElementById('stat-today-op').innerText = (12 + extraCount).toString();
                 document.getElementById('stat-completed').innerText = '8';
-                document.getElementById('stat-pending').innerText = '3';
+                document.getElementById('stat-pending').innerText = (3 + extraCount).toString();
                 document.getElementById('stat-cancelled').innerText = '1';
-                document.getElementById('stat-total-pat').innerText = '142';
+                document.getElementById('stat-total-pat').innerText = (142 + extraCount).toString();
             }
         }
 
@@ -555,7 +559,12 @@
                 renderTable(data);
             } catch (err) {
                 console.warn("Vercel demo mode bookings active");
+                let storedDemo = [];
+                try {
+                    storedDemo = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]');
+                } catch(e) {}
                 const demoBookings = [
+                    ...storedDemo,
                     { id: 1, ticket_number: 'TN-OP-20260728-7174', name: 'anjali', age: 31, gender: 'female', mobile: '9876543294', whatsapp: '9876543294', hospital_name: 'Government Stanley Hospital, Chennai', department: 'General Medicine', appointment_date: '2026-07-28', time_slot: 'Afternoon (2:00 PM - 4:00 PM)', symptoms: 'Fever and cold', status: 'Pending' },
                     { id: 2, ticket_number: 'TN-OP-20260728-3412', name: 'kumar', age: 45, gender: 'male', mobile: '9443211223', whatsapp: '9443211223', hospital_name: 'Rajiv Gandhi Government General Hospital, Chennai', department: 'Cardiology', appointment_date: '2026-07-28', time_slot: 'Morning (8:00 AM - 12:00 PM)', symptoms: 'Chest pain routine checkup', status: 'Completed' },
                     { id: 3, ticket_number: 'TN-OP-20260728-8901', name: 'priya', age: 28, gender: 'female', mobile: '9841098410', whatsapp: '9841098410', hospital_name: 'Government Stanley Hospital, Chennai', department: 'Gynecology', appointment_date: '2026-07-28', time_slot: 'Morning (8:00 AM - 12:00 PM)', symptoms: 'Regular antenatal checkup', status: 'Pending' },
@@ -684,7 +693,14 @@
                     alert('Error updating booking');
                 }
             } catch (e) {
-                alert('Connection error');
+                try {
+                    let storedDemo = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]');
+                    storedDemo = storedDemo.map(b => b.id.toString() === id.toString() ? { ...b, ...data } : b);
+                    localStorage.setItem('vercel_demo_bookings', JSON.stringify(storedDemo));
+                } catch(err) {}
+                closeModal('editModal');
+                fetchBookings();
+                fetchStats();
             }
         }
 
@@ -706,7 +722,14 @@
                     fetchStats();
                 }
             } catch (e) {
-                alert('Connection error');
+                try {
+                    let storedDemo = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]');
+                    storedDemo = storedDemo.filter(b => b.id.toString() !== id.toString());
+                    localStorage.setItem('vercel_demo_bookings', JSON.stringify(storedDemo));
+                } catch(err) {}
+                closeModal('deleteModal');
+                fetchBookings();
+                fetchStats();
             }
         }
 

@@ -217,7 +217,7 @@
                 }
             } catch (err) {
                 console.warn("Vercel demo mode ticket lookup active:", err);
-                const demoData = {
+                let demoData = {
                     ticket_number: ticketNumber.trim(),
                     hospital_name: 'Government Stanley Hospital, Chennai',
                     department: 'General Medicine',
@@ -229,12 +229,22 @@
                     gender: 'Male',
                     mobile: '9876543210'
                 };
-                if (ticketNumber.includes('7174')) {
-                    demoData.name = 'அஞ்சலி (Anjali)';
-                    demoData.age = 31;
-                    demoData.gender = 'Female';
-                    demoData.mobile = '9876543294';
-                }
+                try {
+                    const storedList = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]');
+                    const found = storedList.find(b => b.ticket_number.toLowerCase() === ticketNumber.trim().toLowerCase());
+                    if (found) {
+                        demoData = {
+                            ...demoData,
+                            ...found,
+                            gender: (found.gender === 'female' || found.gender === 'Female') ? 'Female' : 'Male'
+                        };
+                    } else if (ticketNumber.includes('7174')) {
+                        demoData.name = 'அஞ்சலி (Anjali)';
+                        demoData.age = 31;
+                        demoData.gender = 'Female';
+                        demoData.mobile = '9876543294';
+                    }
+                } catch(e) {}
                 ticketNoEl.innerText = demoData.ticket_number;
                 ticketHospitalEl.innerText = getHospitalTamil(demoData.hospital_name);
                 ticketDeptEl.innerText = getDeptTamil(demoData.department);

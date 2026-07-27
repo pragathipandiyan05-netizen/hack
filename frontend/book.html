@@ -351,6 +351,30 @@
                 console.warn("Vercel demo mode booking active:", err);
                 const randomNum = Math.floor(1000 + Math.random() * 9000);
                 const demoTicket = `TN-OP-${appointment_date.replace(/-/g, '')}-${randomNum}`;
+                
+                try {
+                    const newBooking = {
+                        id: Date.now(),
+                        ticket_number: demoTicket,
+                        name: patName.innerText || 'அருண் (Arun)',
+                        age: parseInt(patAge.innerText) || 27,
+                        gender: (patGender.innerText.includes('பெண்') || patGender.innerText.includes('Female')) ? 'female' : 'male',
+                        mobile: mobile,
+                        whatsapp: mobile,
+                        hospital_name: hospital_name,
+                        department: department,
+                        appointment_date: appointment_date,
+                        time_slot: time_slot,
+                        symptoms: symptoms || 'வழக்கமான பரிசோதனை',
+                        status: 'Pending'
+                    };
+                    let existing = JSON.parse(localStorage.getItem('vercel_demo_bookings') || '[]');
+                    existing.unshift(newBooking);
+                    localStorage.setItem('vercel_demo_bookings', JSON.stringify(existing));
+                } catch (e) {
+                    console.error("Error saving demo booking to localStorage", e);
+                }
+
                 showAlert('முன்பதிவு வெற்றிகரமாக முடிந்தது (டெமோ முறை)! உங்களின் OP சீட்டு உருவாக்கப்படுகிறது...', 'success');
                 setTimeout(() => {
                     window.location.href = `ticket.html?ticket=${demoTicket}`;
