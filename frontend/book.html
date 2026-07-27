@@ -237,10 +237,42 @@
             }
         });
 
+        // Clear error highlights when user types or changes input
+        document.querySelectorAll('.form-control').forEach(input => {
+            const removeError = () => {
+                input.classList.remove('input-error');
+                const formGroup = input.closest('.form-group');
+                if (formGroup) {
+                    const label = formGroup.querySelector('label');
+                    if (label) label.classList.remove('text-danger');
+                }
+            };
+            input.addEventListener('input', removeError);
+            input.addEventListener('change', removeError);
+        });
+
+        function clearErrors() {
+            document.querySelectorAll('.form-group label').forEach(lbl => lbl.classList.remove('text-danger'));
+            document.querySelectorAll('.form-control').forEach(inp => inp.classList.remove('input-error'));
+        }
+
+        function highlightError(fieldId) {
+            const inputEl = document.getElementById(fieldId);
+            if (inputEl) {
+                inputEl.classList.add('input-error');
+                const formGroup = inputEl.closest('.form-group');
+                if (formGroup) {
+                    const label = formGroup.querySelector('label');
+                    if (label) label.classList.add('text-danger');
+                }
+            }
+        }
+
         // Form submission
         bookingForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             alertContainer.innerHTML = '';
+            clearErrors();
 
             const mobile = verifiedMobileHidden.value;
             const hospital_name = document.getElementById('hospital-name').value;
@@ -249,8 +281,28 @@
             const time_slot = document.getElementById('time-slot').value;
             const symptoms = document.getElementById('symptoms').value.trim();
 
-            if (!mobile || !hospital_name || !department || !appointment_date || !time_slot) {
+            if (!mobile) {
+                showAlert('தயவுசெய்து முதலில் தங்களின் பதிவு செய்த கைபேசி எண்ணை உள்ளிட்டு சரிபார்க்கவும் (Verify).', 'danger');
+                searchMobileInput.focus();
+                return;
+            }
+
+            let hasEmptyRequired = false;
+            let firstErrorField = null;
+            const requiredFields = ['hospital-name', 'department', 'appointment-date', 'time-slot'];
+
+            requiredFields.forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (!el || !el.value.trim()) {
+                    highlightError(fieldId);
+                    hasEmptyRequired = true;
+                    if (!firstErrorField) firstErrorField = el;
+                }
+            });
+
+            if (hasEmptyRequired) {
                 showAlert('தயவுசெய்து அனைத்து கட்டாய விவரங்களையும் தேர்ந்தெடுக்கவும்.', 'danger');
+                if (firstErrorField) firstErrorField.focus();
                 return;
             }
 

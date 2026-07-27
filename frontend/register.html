@@ -210,13 +210,52 @@
             }
         });
 
+        // Clear error highlights when user types or changes input
+        document.querySelectorAll('.form-control').forEach(input => {
+            const removeError = () => {
+                input.classList.remove('input-error');
+                const formGroup = input.closest('.form-group');
+                if (formGroup) {
+                    const label = formGroup.querySelector('label');
+                    if (label) label.classList.remove('text-danger');
+                }
+            };
+            input.addEventListener('input', removeError);
+            input.addEventListener('change', removeError);
+        });
+
+        function clearErrors() {
+            document.querySelectorAll('.form-group label').forEach(lbl => lbl.classList.remove('text-danger'));
+            document.querySelectorAll('.form-control').forEach(inp => inp.classList.remove('input-error'));
+        }
+
+        function highlightError(fieldId) {
+            const inputEl = document.getElementById(fieldId);
+            if (inputEl) {
+                inputEl.classList.add('input-error');
+                const formGroup = inputEl.closest('.form-group');
+                if (formGroup) {
+                    const label = formGroup.querySelector('label');
+                    if (label) label.classList.add('text-danger');
+                }
+            }
+        }
+
         // Form Submission logic
         const form = document.getElementById('register-form');
         const alertContainer = document.getElementById('alert-container');
 
+        form.addEventListener('reset', () => {
+            setTimeout(() => {
+                clearErrors();
+                alertContainer.innerHTML = '';
+            }, 0);
+        });
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             alertContainer.innerHTML = ''; // Clear alerts
+            clearErrors(); // Clear previous error highlights
 
             const name = document.getElementById('name').value.trim();
             const dob = dobInput.value;
@@ -228,24 +267,44 @@
             const district = document.getElementById('district').value;
             const aadhaar = document.getElementById('aadhaar').value.trim();
 
-            // Client side validation
-            if (!name || !dob || !age || !gender || !mobile || !whatsapp || !address || !district) {
+            // Check mandatory fields and highlight unfilled questions in red
+            let hasEmptyRequired = false;
+            let firstErrorField = null;
+            const requiredFields = ['name', 'dob', 'age', 'gender', 'mobile', 'whatsapp', 'address', 'district'];
+            
+            requiredFields.forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (!el || !el.value.trim()) {
+                    highlightError(fieldId);
+                    hasEmptyRequired = true;
+                    if (!firstErrorField) firstErrorField = el;
+                }
+            });
+
+            if (hasEmptyRequired) {
                 showAlert('தயவுசெய்து அனைத்து கட்டாய (*) விவரங்களையும் நிரப்பவும்.', 'danger');
+                if (firstErrorField) firstErrorField.focus();
                 return;
             }
 
             if (!/^\d{10}$/.test(mobile)) {
+                highlightError('mobile');
                 showAlert('கைபேசி எண் 10 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                document.getElementById('mobile').focus();
                 return;
             }
 
             if (!/^\d{10}$/.test(whatsapp)) {
+                highlightError('whatsapp');
                 showAlert('வாட்ஸ்அப் எண் 10 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                document.getElementById('whatsapp').focus();
                 return;
             }
 
             if (aadhaar && !/^\d{12}$/.test(aadhaar)) {
+                highlightError('aadhaar');
                 showAlert('ஆதார் எண் 12 இலக்கங்களாக இருக்க வேண்டும்.', 'danger');
+                document.getElementById('aadhaar').focus();
                 return;
             }
 
@@ -267,6 +326,9 @@
                     }, 2000);
                 } else {
                     showAlert(data.error || 'பதிவு செய்வதில் தோல்வி.', 'danger');
+                    if (data.error && data.error.includes('கைபேசி எண்')) {
+                        highlightError('mobile');
+                    }
                 }
             } catch (err) {
                 console.error(err);

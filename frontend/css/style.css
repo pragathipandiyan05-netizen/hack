@@ -602,6 +602,18 @@ main {
     gap: 15px;
 }
 
+/* Validation Error Highlighting */
+.form-group label.text-danger {
+    color: var(--danger-color) !important;
+    transition: color 0.2s ease-in-out;
+}
+
+.form-control.input-error {
+    border-color: var(--danger-color) !important;
+    background-color: rgba(220, 38, 38, 0.03) !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
 /* Alerts and Status Info */
 .alert {
     padding: 15px;
