@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>நலம் AI – நிர்வாக உள்நுழைவு</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-box {
+            max-width: 450px;
+            margin: 80px auto;
+            border-top: 4px solid var(--secondary-color);
+            padding: 30px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        /* Hide browser default password reveal icons */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+        .btn-loading {
+            position: relative;
+            color: transparent !important;
+            pointer-events: none;
+        }
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-top: -10px;
+            margin-left: -10px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Top Government Header -->
+    <header>
+        <div class="container header-inner">
+            <div class="gov-logos">
+                <img src="images/tn_gov_hd.png" class="logo-img" alt="தமிழ்நாடு அரசு">
+                <img src="images/dme_hd.png" class="logo-img" alt="மருத்துவக்கல்வி இயக்குநரகம்">
+            </div>
+            <div class="header-text">
+                <h1>மருத்துவக்கல்வி மற்றும் ஆராய்ச்சி இயக்ககம்</h1>
+                <h2>கீழ்ப்பாக்கம், சென்னை - 600 010.</h2>
+                <p>மக்களின் நலனுக்காக தரமான சுகாதார சேவைகள் உங்கள் அரசு மருத்துவமனையில்!</p>
+            </div>
+            <div class="gov-logos">
+                <img src="images/nhm_hd.png" class="logo-img" alt="தேசிய நலவாழ்வு குழுமம்">
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Login Header Only, No Navigation -->
+    <!-- Main Container -->
+    <main style="background: #f8fafc; min-height: calc(100vh - 350px); padding: 40px 0;">
+        <div class="container">
+            <div id="alert-container"></div>
+
+            <!-- Login View -->
+            <div id="login-view" class="card login-box">
+                <h3 class="card-title" style="text-align: center; margin-bottom: 20px; color: var(--secondary-color);">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 8px;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    நிர்வாக உள்நுழைவு
+                </h3>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username">பயனர் பெயர் (Username)</label>
+                        <input type="text" id="username" class="form-control" placeholder="admin" required>
+                    </div>
+                    <div class="form-group" style="position: relative;">
+                        <label for="password">கடவுச்சொல் (Password)</label>
+                        <div style="display: flex; align-items: center; position: relative;">
+                            <input type="password" id="password" class="form-control" placeholder="••••••••" required style="padding-right: 40px; width: 100%;">
+                            <span id="toggle-password" style="position: absolute; right: 10px; cursor: pointer; color: #64748b; display: flex; align-items: center;" onclick="togglePassword()">
+                                <svg id="eye-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <svg id="eye-icon-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                            </span>
+                        </div>
+                    </div>
+                    <div id="form-error" style="color: #dc2626; font-size: 14px; text-align: center; min-height: 20px; margin-top: 15px;"></div>
+                    <div style="margin-top: 20px;">
+                        <button type="submit" id="login-btn" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 12px;">உள்நுழை (Login)</button>
+                    </div>
+                </form>
+                <div style="margin-top: 20px; text-align: center; padding-top: 15px; border-top: 1px solid #eee;">
+                    <small style="color: var(--text-secondary);">டெமோ கணக்கு: <b>admin</b> / <b>admin123</b></small>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-banner">
+            தமிழ்நாடு அரசு - மருத்துவத்துறை | நிர்வாக மையம்
+        </div>
+        <div class="container">
+            <p class="footer-text">© 2026 தமிழ்நாடு அரசு. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Check if already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('admin_token');
+            if (token === 'admin-session-token-96192') {
+                window.location.href = 'admin-dashboard.html';
+            }
+        });
+
+        // Toggle Password Visibility
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const eyeOpen = document.getElementById('eye-icon-open');
+            const eyeClosed = document.getElementById('eye-icon-closed');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                eyeOpen.style.display = 'none';
+                eyeClosed.style.display = 'block';
+            } else {
+                passwordField.type = 'password';
+                eyeOpen.style.display = 'block';
+                eyeClosed.style.display = 'none';
+            }
+        }
+
+        // Login Submit
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            const errorDiv = document.getElementById('form-error');
+
+            errorDiv.innerText = '';
+            btn.classList.add('btn-loading');
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('admin_token', data.token);
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    errorDiv.innerText = data.error || 'உள்நுழைவதில் தோல்வி.';
+                    btn.classList.remove('btn-loading');
+                }
+            } catch (err) {
+                errorDiv.innerText = 'சர்வர் இணைப்பில் கோளாறு. தயவுசெய்து பின்னர் முயற்சிக்கவும்.';
+                btn.classList.remove('btn-loading');
+            }
+        });
+    </script>
+</body>
+</html>

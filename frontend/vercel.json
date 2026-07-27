@@ -1,0 +1,30 @@
+{
+  "redirects": [
+    {
+      "source": "/admin-login.html",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin-dashboard.html",
+      "destination": "/admin/admin-dashboard.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
+  ]
+}
