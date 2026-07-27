@@ -1,12 +1,62 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/admin-login.html",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin-dashboard.html",
+      "destination": "/admin/admin-dashboard.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/admin-login.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/admin", "destination": "/admin/admin-login.html" },
-    { "source": "/admin/", "destination": "/admin/admin-login.html" },
-    { "source": "/admin/dashboard", "destination": "/admin/admin-dashboard.html" },
-    { "source": "/citizen", "destination": "/frontend/index.html" },
-    { "source": "/register", "destination": "/frontend/register.html" },
-    { "source": "/book", "destination": "/frontend/book.html" }
+    {
+      "source": "/",
+      "destination": "/frontend/index.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/frontend/index.html"
+    },
+    {
+      "source": "/register.html",
+      "destination": "/frontend/register.html"
+    },
+    {
+      "source": "/book.html",
+      "destination": "/frontend/book.html"
+    },
+    {
+      "source": "/ticket.html",
+      "destination": "/frontend/ticket.html"
+    },
+    {
+      "source": "/whatsapp-info.html",
+      "destination": "/frontend/whatsapp-info.html"
+    },
+    {
+      "source": "/css/:path*",
+      "destination": "/frontend/css/:path*"
+    },
+    {
+      "source": "/js/:path*",
+      "destination": "/frontend/js/:path*"
+    },
+    {
+      "source": "/images/:path*",
+      "destination": "/frontend/images/:path*"
+    }
   ]
 }
