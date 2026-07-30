@@ -35,6 +35,7 @@
 
 body {
     font-family: var(--font-main);
+    font-variant-numeric: lining-nums tabular-nums;
     background-color: var(--bg-light);
     color: var(--text-primary);
     line-height: 1.6;

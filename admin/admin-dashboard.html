@@ -754,6 +754,8 @@
                 let badgeClass = 'badge-pending';
                 if (b.status === 'Completed') badgeClass = 'badge-completed';
                 if (b.status === 'Cancelled') badgeClass = 'badge-cancelled';
+                
+                const displayDate = b.appointment_date && b.appointment_date.includes('T') ? b.appointment_date.split('T')[0] : b.appointment_date;
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -766,7 +768,7 @@
                         <div style="font-size: 12px; color: #64748b;">${b.department}</div>
                     </td>
                     <td>
-                        <div>${b.appointment_date}</div>
+                        <div>${displayDate}</div>
                         <div style="font-size: 12px; color: #64748b;">${b.time_slot}</div>
                     </td>
                     <td><span class="badge ${badgeClass}">${b.status}</span></td>
@@ -797,6 +799,7 @@
         }
 
         function openViewModal(b) {
+            const displayDate = b.appointment_date && b.appointment_date.includes('T') ? b.appointment_date.split('T')[0] : b.appointment_date;
             const body = document.getElementById('view-modal-body');
             body.innerHTML = `
                 <div class="detail-grid">
@@ -814,7 +817,7 @@
                 <div class="detail-grid">
                     <div class="detail-group"><label>மருத்துவமனை (Hospital)</label><p>${b.hospital_name}</p></div>
                     <div class="detail-group"><label>துறை (Department)</label><p>${b.department}</p></div>
-                    <div class="detail-group"><label>முன்பதிவு தேதி (Appt Date)</label><p>${b.appointment_date}</p></div>
+                    <div class="detail-group"><label>முன்பதிவு தேதி (Appt Date)</label><p>${displayDate}</p></div>
                     <div class="detail-group"><label>நேரக்கூறு (Time Slot)</label><p>${b.time_slot}</p></div>
                     <div class="detail-group" style="grid-column: span 2;"><label>அறிகுறிகள் (Symptoms)</label><p>${b.symptoms || '-'}</p></div>
                 </div>
@@ -823,9 +826,10 @@
         }
 
         function openEditModal(b) {
+            const displayDate = b.appointment_date && b.appointment_date.includes('T') ? b.appointment_date.split('T')[0] : b.appointment_date;
             document.getElementById('edit-id').value = b.id;
             document.getElementById('edit-status').value = b.status;
-            document.getElementById('edit-date').value = b.appointment_date;
+            document.getElementById('edit-date').value = displayDate;
             document.getElementById('edit-hospital').value = b.hospital_name;
             document.getElementById('edit-dept').value = b.department;
             document.getElementById('edit-symptoms').value = b.symptoms || '';
